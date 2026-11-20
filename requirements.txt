@@ -1,0 +1,7 @@
+numpy
+scipy
+pyyaml
+tqdm
+matplotlib
+# PyTorch 2.10.0 with CUDA 12.8 (it brings Triton 3.6.0):
+# pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu128

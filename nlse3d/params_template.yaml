@@ -1,0 +1,38 @@
+# Template of one (x, y, t) run (PLAN_LEVEL_1 "common3d/run3d.py"). Copy as params3d_<tag>.yaml and edit; run3d.py
+# reads exactly these keys (an unknown key is an error) and writes rounds/run_<tag>.npz and rounds/ckpt_<tag>.pt.
+# PyYAML reads 3.0e5 as a string: write exponents with a sign (3.0e+5); the driver converts numbers explicitly.
+fiber:                 wu-grin-squeezed   # base fiber; common3d/modes256_<fiber>.npz must exist
+lambda0_um:            1.064              # carrier; must be 1.064 (the modes file is solved there)
+peak_power:            3.5e+4             # W, peak power of the pulse (sum |c|^2 at t = 0); at most 1e+5
+pulse:                 gaussian           # gaussian | cw (cw: envelope 1, the time-window edge check is off)
+tau_fwhm_ps:           15.0               # intensity FWHM, ps; amplitude exp(-2 ln2 t^2/tau^2)
+nt:                    2048               # time bins (power of 2 for speed)
+dt_ps:                 0.05               # ps; every grid wavelength must lie in 0.21 to 3.71 um
+xy_res:                256                # must be 256: the central crop x512[128:384] of D's 512 grid over 300 um
+L:                     1.0e+6             # um
+dz:                    5.0                # um
+sigma:                 6.0                # um, Gaussian launch
+off_axis:              5.0                # um, along x
+launch_M:              guided             # projection on the Loewdin basis of the guided modes of the 256^2 grid
+seed:                  1                  # launch phases (numpy RandomState), disorder (torch.manual_seed), noise
+disorder_type:         bandlimited        # bandlimited | linear | none
+disorder_rms:          3.0e-4             # rms of dn over r < R0 on D's 512^2 map (the crop keeps it)
+disorder_lperp_um:     100.0              # transverse cutoff 2 pi / lperp
+disorder_lz_um:        1.0e+4             # longitudinal correlation length; "static" = one map
+disorder_update_steps: 50                 # steps between rebuilds of the potential (D's rule)
+absorber_width_um:     30.0               # absorbing layer at each edge of the 150 um window (chosen by test 0.6)
+absorber_strength:     2.5e-3             # 1/um, peak rate on the field amplitude (chosen by test 0.6)
+seed_noise_photons:    1.0                # photons per guided mode and frequency bin at the launch; 0 = no noise
+output_every_um:       1.0e+4             # um between saved positions
+xy_maps_at_um:         [0.0, 5.0e+5, 1.0e+6]   # z (um) at which sum_t |psi|^2 maps are saved
+edge_stop_fraction:    1.0e-5             # stop (exit 3) when the outer 10 % of the t or w window holds more
+kerr_scale:            1.0                # n2 = kerr_scale x 3.2e-8 um^2/W
+# keys beyond the PLAN_LEVEL_1 list
+dispersion:            full               # full | D (D's operator, test 0.1 only)
+checkpoint_every_um:   1.0e+5             # multiple of output_every_um
+compile:               true               # torch.compile of the three elementwise kernels
+modes_file:                               # null = common3d/modes256_<fiber>.npz
+time_coupling:         true               # false: D's operator with omega/c -> k0, every time bin an independent 2D trajectory (2null/)
+sellmeier_range_check: true               # false allows grid wavelengths outside 0.21 to 3.71 um (sideband check 1pilot_cw/1.4 only)
+spectral_absorber_THz:                    # null = off (default). f_a in THz: absorb beyond |f - f0| > f_a, ramp strength ((|df| - f_a)/(f_edge - f_a))^2 to the Nyquist offset f_edge = 1/(2 dt)
+spectral_absorber_strength:               # 1/um, rate on the field amplitude at the Nyquist bin; needed when spectral_absorber_THz is set

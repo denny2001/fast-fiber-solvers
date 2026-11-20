@@ -1,0 +1,37 @@
+# Quick-start task for nlse2d/run.py with the step method B1-FG: shell launch at 10 kW, 8 trajectories, 1 cm
+# (1000 steps of 10 um). The launch and the seed are those of the 10 kW accuracy test (docs/METHOD_2D.md).
+# Units: um, W. Keys: nlse2d/params_template.yaml.
+fiber: wu-grin-squeezed
+input_power: 10000.0
+sigma: 6
+off_axis: 5
+L: 10000.0
+dz: 5                      # the model step: with disorder_update_steps it sets the disorder block (250 um)
+nrun: 8
+disorder_type: none
+max_delta_n: 0.0001
+L_pert: 1000               # not used by B1-FG
+disorder_rms: null
+disorder_lperp_um: null
+disorder_lz_um: null
+disorder_update_steps: 50
+xy_res: 512
+Lxy: 300
+output_every_um: 2000.0    # a multiple of step_um
+n_modes_save: 200
+dtype: complex128
+solver: fused_compile
+save_psi_final: false
+kerr_scale: 1
+launch: shell
+launch_M: guided
+launch_H_over_beta0P: 1.85
+launch_s_frac: 0.5
+launch_mode_index: null
+launch_mode_group: false
+disorder_off_um: null
+seed: 260601
+step_method: B1-FG         # strang (default) | B1-FG
+step_um: 10.0              # um, the B1-FG step; it must divide 250 um, L and output_every_um
+absorber_width_um: 40.0    # B1-FG needs exactly this layer
+absorber_strength: 5.0e-3  # 1/um

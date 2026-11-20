@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Mode files: make them with the generators (README, step 3)
+nlse3d/data/modes256_*.npz
+!nlse3d/data/modes256_*_summary.npz
+nlse2d/fibers/*/eigenmodes*.npy
+nlse2d/fibers/*/eigenvalues*.npy
+# Run outputs
+runs2d/
+runs3d/
+*.pt
+# Blog post: local only
+blog/

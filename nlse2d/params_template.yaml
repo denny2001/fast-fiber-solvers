@@ -1,0 +1,96 @@
+# Template for one condition of a 3 m thermalization scheme (PLAN_LEVEL_1 section 3.4, PLAN_LEVEL_0 section 7).
+# Copy into a scheme directory as params_<tag>.yaml and edit; run_3m.py reads exactly these keys. The round file is
+# named round<RR>_<tag>_seed<S>_P<power>.npz, where <tag> is this file's name without "params_" and ".yaml" (the tag
+# is left out when it is already the P<power> field, so the stage-1 files params_P3e+05.yaml keep their old names).
+fiber:          wu-grin-squeezed   # any name in common/fibers.py PROFILES
+input_power:    1.0e+5             # W; the field on the grid carries exactly this power for every launch
+sigma:          6.0                # um   | launch: gaussian only
+off_axis:       10.0               # um   | launch: gaussian only
+L:              3.0e+6             # um
+dz:             5.0                # um
+nrun:           50                 # trajectories per round (B)
+seed:           10001              # used when neither --seed nor the seed rule applies (see RUN_DRIVER.md section 2)
+xy_res:         512
+Lxy:            300.0
+output_every_um: 20000             # 20 mm -> 152 saved positions over 3 m
+n_modes_save:   200
+dtype:          complex128         # complex128 | complex64 (single precision was rejected in Phase 1)
+solver:         fused_compile      # baseline | fused | fused_compile (nlse2d/solver.py accepts only fused_compile)
+save_psi_final: false
+
+# ------------------------------------------------------------------------------------------------ the Kerr term
+# kerr_scale multiplies the physical Kerr coefficient n2 = 3.2e-8 um^2/W at the solver call and nowhere else: the
+# launch and the launch diagnostics are linear and do not read n2. 1.0 (the default, and the value assumed for every
+# round file written before 2026-09-22) is the physical nonlinearity; 0.0 makes the solver's Kerr prefactor exactly
+# zero, i.e. strictly linear propagation with the same launch and the same disorder realizations at the same seed.
+# The value is recorded in the round file's `params` and `meta`, and common/evaluate_thermalization.py multiplies the
+# reference shell's gamma_eff by it, so a linear run is compared with the linear shell.
+kerr_scale:     1.0                # 1.0 = physical n2 | 0.0 = linear propagation
+
+# ------------------------------------------------------------------------------------------------ the launch
+# gaussian: the 2025 launch, a Gaussian of amplitude sqrt(P/(pi sigma^2)) at (off_axis, 0), projected on the 200 raw
+#           modes with the phases of modes 1..199 randomized, then re-synthesized.
+# shell:    a uniform draw on the linear (P, H) shell of the guided modes in their Lowdin basis.
+# rj:       the Rayleigh-Jeans spectrum of the same (P, H) with random phases and no amplitude fluctuation.
+# mode:     a single guided eigenmode (or its degenerate group), see RUN_DRIVER.md section 9.
+# gaussian_guided (2026-09-28): the same Gaussian (sigma, off_axis) projected on the Lowdin basis of the guided modes
+#           only, the phases of the Lowdin modes above the fundamental randomized with numpy (the RandomState of the
+#           seed), re-synthesized from those modes; the launched power is the Gaussian's guided power, the same on
+#           every trajectory, and the round file records launch_guided_capture = P_guided / input_power and
+#           launch_H_over_beta0P_measured. Needs launch_M: guided; launch_H_over_beta0P is not used.
+launch:         gaussian           # gaussian | shell | rj | mode | gaussian_guided
+launch_M:       guided             # guided (all guided modes) | 15 (the bundle's first-15 Lowdin basis)
+launch_H_over_beta0P: 4.0          # H = launch_H_over_beta0P * beta_0 * P    | launch: shell, rj with launch_M guided
+launch_s_frac:  0.5                # s = launch_s_frac (beta_1 - beta_0) P    | launch: shell with launch_M: 15
+
+# ------------------------------------------------------------------------------------------------ the disorder
+# none:        no index perturbation.
+# random:      the 2025 model, uniform noise of amplitude max_delta_n low-pass filtered at k0 sqrt(2 n0 max_delta_n),
+#              redrawn every L_pert and piecewise constant in z (max_delta_n and L_pert are used only by this model).
+# linear:      a random transverse tilt dn = g_x x + g_y y whose rms at r = R0 is disorder_rms, redrawn every
+#              disorder_lz_um and interpolated linearly in z.
+# bandlimited: a random map with |k_perp| <= 2 pi / disorder_lperp_um whose rms over the core is disorder_rms, with
+#              maps every disorder_lz_um / 2 interpolated linearly in z (|k_z| <~ 2 pi / disorder_lz_um).
+disorder_type:  random             # none | random | linear | bandlimited
+max_delta_n:    1.0e-4             # disorder: random only
+L_pert:         1000               # um   | disorder: random only
+disorder_rms:                      # index units   | disorder: linear, bandlimited
+disorder_lperp_um:                 # um   | disorder: bandlimited
+disorder_lz_um:                    # um, or "static" for one map per trajectory   | disorder: linear, bandlimited
+disorder_update_steps: 10          # steps between two rebuilds of the potential  | disorder: linear, bandlimited
+# 2026-10-04 (2026-10-04-coherence-agreement): the disorder switched off. Every step that starts at z >= disorder_off_um
+# uses the disorder-free potential (exactly that of disorder_type: none) and draws no disorder random numbers; the rest
+# of the run is a disorder-free run started from the field there. Empty (null) = never; ignored when disorder_type: none.
+disorder_off_um:                   # um like L; e.g. 1.0e+6 = disorder on for the first 1 m only
+# 2026-10-06 (2026-10-04-coherence-agreement, "Ramp test"): the disorder ramped down. [z1, z2] in um, 0 <= z1 <= z2: steps
+# starting at z < z1 use the full disorder; from z1 to z2 the same disorder (same random draws) multiplied by
+# (z2 - z)/(z2 - z1), z taken at each rebuild of the potential (every disorder_update_steps steps, and at z1); from z2 on
+# exactly as disorder_off_um = z2. [z, z] is bit for bit disorder_off_um = z. Empty (null) = no ramp; cannot be combined
+# with disorder_off_um; ignored when disorder_type: none.
+disorder_ramp_um:                  # [z1, z2] in um; e.g. [1.0e+6, 2.0e+6] = full to 1 m, linear to zero at 2 m
+
+# ------------------------------------------------------------------------------------------------ the boundary
+# 2026-09-28 (2026-09-27-few-mode-thermal). absorber_width_um: 0 is the pre-existing boundary, a one-pixel zero at the
+# window edge, and leaves the solver's code path untouched. A width w > 0 adds an absorbing layer in the outer w of each
+# edge: the field amplitude is multiplied by exp(-dz a(x, y)) once per step, a = absorber_strength max((d_x/w)^2,
+# (d_y/w)^2), d = depth into the layer (0 inside |x|, |y| < Lxy/2 - w). Fused solver variants only (`baseline` raises).
+# The absorbed power is the P_field loss; the values below are the study's defaults, to be confirmed by the absorber
+# tests of 2026-09-27-few-mode-thermal/0.2regression before production use.
+absorber_width_um: 0.0             # um; 0 = off. The few-mode study uses 65
+absorber_strength:                 # 1/um, peak rate on the field amplitude; required when absorber_width_um > 0 (study: 2.5e-3)
+
+# ------------------------------------------------------------------------------------------------ the step method
+# 2026-11-18 (release). Both keys are optional. Without them the run uses the Strang step of solver.py at dz, as before.
+# B1-FG is the fourth-order force-gradient step of solver_fg.py (docs/METHOD_2D.md, section "Step method B1-FG").
+# With B1-FG:
+#   - step_um is the step h (um). It must divide the disorder block disorder_update_steps dz, L, output_every_um and
+#     disorder_off_um. dz and disorder_update_steps then only set the disorder block, and L_pert is not used.
+#   - The absorbing layer must be absorber_width_um: 40 and absorber_strength: 5.0e-3 (the tested layer). The
+#     one-pixel zero at the grid edge is off.
+#   - disorder_type must be none or bandlimited. disorder_ramp_um, complex64 and the disorder log of a fiber with an
+#     Rc key are refused.
+#   - The outputs are at exactly z = j output_every_um and at L.
+# Tested steps: 10 um for single trajectories at 10 to 75 kW, 5 um for the mode-group statistics, 2.5 um at 90 to
+# 300 kW (README.md, section "Which solver should you use?").
+step_method:    strang             # strang (default) | B1-FG
+step_um:                           # um; the B1-FG step h, needed for B1-FG, refused for strang; e.g. 10

@@ -1,0 +1,37 @@
+# Task T3: 15 ps Gaussian pulse at 35 kW peak, nt 10240, dt 8 fs, spectral absorber beyond 50 THz.
+# Reference step: dz 5 um. For nlse3d/run.py, set dz: 25.0 and disorder_update_steps: 10.
+# Units: um, ps, W. Keys: nlse3d/params_template.yaml.
+fiber: wu-grin-squeezed
+lambda0_um: 1.064
+peak_power: 35000.0
+pulse: gaussian
+tau_fwhm_ps: 15.0
+nt: 10240
+dt_ps: 0.008
+xy_res: 256
+L: 2000000.0
+dz: 5.0
+sigma: 6.0
+off_axis: 5.0
+launch_M: guided
+seed: 230101
+disorder_type: bandlimited
+disorder_rms: 0.0003
+disorder_lperp_um: 100.0
+disorder_lz_um: 10000.0
+disorder_update_steps: 50
+absorber_width_um: 30.0
+absorber_strength: 0.0025
+seed_noise_photons: 1.0
+output_every_um: 20000.0
+xy_maps_at_um: [0.0, 500000.0, 1000000.0, 1500000.0, 2000000.0]
+edge_stop_fraction: 1.0e-05
+kerr_scale: 1.0
+dispersion: full
+checkpoint_every_um: 100000.0
+compile: true
+modes_file: null
+time_coupling: true
+sellmeier_range_check: true
+spectral_absorber_THz: 50.0
+spectral_absorber_strength: 0.02

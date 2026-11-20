@@ -1,0 +1,20 @@
+# Task T4: Gaussian launch at 300 kW, random disorder, 20 trajectories, 0.1 m.
+# Units: um, W. Keys: nlse2d/params_template.yaml.
+fiber: wu-grin-squeezed
+input_power: 3.0e5
+sigma: 6.0
+off_axis: 10.0
+L: 100000.0
+dz: 5.0
+nrun: 20
+seed: 10001
+disorder_type: random
+max_delta_n: 0.0001
+L_pert: 1000
+xy_res: 512
+Lxy: 300.0
+output_every_um: 20000
+n_modes_save: 200
+dtype: complex128
+solver: fused_compile
+save_psi_final: false
