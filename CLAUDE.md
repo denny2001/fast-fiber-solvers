@@ -62,7 +62,7 @@ python nlse2d/run.py --params nlse2d/params_example_fg_10kW.yaml --out runs2d --
 
 | Doc | Purpose |
 |---|---|
-| `README.md` | Entry point for users: the advantage, install, first run, choice of settings, cost. |
+| `README.md` | Entry point for users: what the solvers do, install, first run, choice of settings, cost. |
 | `docs/METHOD_3D.md` | 3+1D model, units, step B1-FG, disorder, absorbers, output and checkpoint formats. |
 | `docs/METHOD_2D.md` | 2+1D model, units, reference step, the two changes of the solver, round-file format, the opt-in step B1-FG. |
 | `docs/VALIDATION.md` | Every accuracy and speed number with its method, and the md5 values of the tested files. |
