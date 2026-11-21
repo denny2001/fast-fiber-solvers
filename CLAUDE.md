@@ -38,7 +38,7 @@ python nlse2d/run.py --params nlse2d/params_example_fg_10kW.yaml --out runs2d --
 
 - Do not change the numerical code of `nlse3d/solver.py`, `nlse3d/lib/*.py`, `nlse2d/solver.py`, `nlse2d/solver_fg.py` or `nlse2d/lib/*.py`. If a change is necessary, run the checks of `docs/VALIDATION.md` and `docs/REPRODUCE.md` again before any production run.
 - Do not change the step of the 3+1D run script. Its accuracy is measured only at 25 µm.
-- Before a new set of runs, ask for the power and the needed accuracy. The advantage of B1-FG over the Strang step is measured at low power (3+1D, 35 kW to 3 m and 70 kW to 10 cm). In 2+1D from 10 to 300 kW, it disappears for the mode-group statistics but stays large for single trajectories. For a power outside the tested range, compare both methods against a converged reference first. `README.md`, section "Which solver should you use?", gives the numbers.
+- Before a new set of runs, ask for the power and the needed accuracy. The advantage of B1-FG over the Strang step is measured at low power (3+1D, 35 kW to 3 m and 70 kW to 10 cm). In 2+1D from 10 to 300 kW, it disappears for the mode-group statistics but stays large for single trajectories. For a power outside the tested range, compare both methods against a converged reference first. `README.md`, section "Which settings should you use?", gives the numbers.
 - Keep `solver: fused_compile` and `dtype: complex128` in 2+1D task files. The 2+1D solver refuses other values.
 - 2+1D B1-FG accepts only the tested absorbing layer (`absorber_width_um: 40`, `absorber_strength: 5.0e-3`). Do not use a B1-FG step above 10 µm without `reproduce/accuracy_2d.py`.
 - Write new code outside `nlse3d/` and `nlse2d/`, and import the solvers from there.
