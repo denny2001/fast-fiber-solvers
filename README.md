@@ -5,24 +5,24 @@ This repository holds two graphics processing unit (GPU) solvers for light in a 
 - **3+1D solver:** pulses on an (x, y, t) grid.
 - **2+1D solver:** continuous beams on an (x, y) grid, many beams at once.
 
-You give a task file with the fiber, the launch and the power. The solver writes the mode coefficients and the spectrum along the fiber to a `.npz` file. The solvers replace the solvers of our earlier work. They use the same physics and the same format of task files, so old task files still run.
+You give a task file with the fiber, the launch and the power. The solver writes the mode coefficients and the spectrum along the fiber to a `.npz` file. We compare both solvers with a baseline split-step solver that uses the Strang step at 5 µm (labeled "reference" in the figure and the documents). The solvers use the same physics and the same format of task files as the baseline.
 
 ## What to expect
 
-On one H200 GPU, a 3 m run of the 3+1D solver (256 x 256 x 10240 grid, 35 kW pulse) takes about 3.5 hours. The earlier solver took about 25 hours for the same run. The new run is also closer to a converged reference (error 6.6e-6 against 0.26, see "Which settings should you use?").
+On one H200 GPU, a 3 m run of the 3+1D solver (256 x 256 x 10240 grid, 35 kW pulse) takes about 3.5 hours. The baseline solver takes about 25 hours for the same run. The 3+1D solver is also closer to a converged reference (error 6.6e-6 against 0.26, see "Which settings should you use?").
 
-The 2+1D solver runs 1.4 to 1.5 times faster than the earlier solver and gives the same output numbers, bit for bit.
+The 2+1D solver runs 1.4 to 1.5 times faster than the baseline solver and gives the same output numbers, bit for bit.
 
-![GPU time per meter of fiber for the earlier and new solvers](reproduce/figures/fig1_speed.png)
+![GPU time per meter of fiber for the baseline and new solvers](reproduce/figures/fig1_speed.png)
 
-*GPU time per meter of fiber on one H200, earlier (reference) and new solvers. The numbers in the bars give the ratio to the reference. (a) 2+1D, 50 beams on a 512 x 512 grid. (b) 3+1D, one 35 kW pulse on a 256 x 256 x 10240 grid.*
+*GPU time per meter of fiber on one H200, baseline (reference) and new solvers. The numbers in the bars give the ratio to the reference. (a) 2+1D, 50 beams on a 512 x 512 grid. (b) 3+1D, one 35 kW pulse on a 256 x 256 x 10240 grid.*
 
 The solvers have limits. They need a Linux machine with an H100, H200 or B200 GPU. We tested them for one fiber model only. At high power, the step method B1-FG needs a shorter step and costs more. The sections "Which settings should you use?" and "Limits" give the details.
 
-## How the solvers differ from the earlier ones
+## How the solvers differ from the baseline
 
 - **GPU code.** Each pass over the field does its work in one read and one write of the GPU memory. This change alone makes the 2+1D solver 1.4 to 1.5 times faster and the 3+1D solver 2.15 times faster. It does not change the physics.
-- **Step method in 3+1D.** The step method B1-FG (a fourth-order force-gradient (FG) step) is accurate at a step of 25 µm. The earlier Strang step used 5 µm and was less accurate. Thus a 3+1D run needs 5 times fewer steps. In 2+1D, B1-FG is an option (see "Which settings should you use?").
+- **Step method in 3+1D.** The step method B1-FG (a fourth-order force-gradient (FG) step) is accurate at a step of 25 µm. The Strang step of the baseline uses 5 µm and is less accurate. Thus a 3+1D run needs 5 times fewer steps. In 2+1D, B1-FG is an option (see "Which settings should you use?").
 
 ## Get started
 
@@ -58,7 +58,7 @@ Run these commands from the repository root:
 # 3+1D: a continuous wave at 35 kW over 1 cm (400 steps of 25 µm, 2048 time points)
 python nlse3d/run.py --params nlse3d/example_cw_nt2048.yaml --out runs3d
 
-# 2+1D: 8 beams at 300 kW over 1 cm, Strang step at 5 µm (bit for bit equal to the earlier solver)
+# 2+1D: 8 beams at 300 kW over 1 cm, Strang step at 5 µm (bit for bit equal to the baseline solver)
 python nlse2d/run.py --params nlse2d/params_example_shell_3e5.yaml --out runs2d --round 1 --seed 260601
 
 # 2+1D: 8 beams at 10 kW over 1 cm, step method B1-FG at 10 µm
@@ -98,9 +98,9 @@ In short: use B1-FG, and choose its step from the table. The infidelity I measur
 
 | Your simulation | Step of B1-FG | GPU cost per meter | Evidence |
 |---|---|---|---|
-| 3+1D pulse, up to 35 kW peak power, up to 3 m | 25 µm (`nlse3d/run.py` as shipped) | 0.14 of the earlier solver | I = 6.6e-6 at 3 m. The earlier solver reaches I = 0.26. |
-| 3+1D pulse, 35 to 70 kW | 25 µm. Before production, compare one full-length run with B1-FG at 5 µm. | 0.14 of the earlier solver | I = 7.0e-8 at 10 cm at 70 kW. Not measured beyond 10 cm. |
-| 3+1D pulse, 70 to 140 kW | 10 µm. Before production, compare one full-length run with B1-FG at 2.5 µm. The run script refuses a peak power above 100 kW. | 0.35 of the earlier solver | At 140 kW and 10 cm: I = 1.9e-8 at 10 µm. Not measured beyond 10 cm. |
+| 3+1D pulse, up to 35 kW peak power, up to 3 m | 25 µm (`nlse3d/run.py` as shipped) | 0.14 of the baseline solver | I = 6.6e-6 at 3 m. The baseline solver reaches I = 0.26. |
+| 3+1D pulse, 35 to 70 kW | 25 µm. Before production, compare one full-length run with B1-FG at 5 µm. | 0.14 of the baseline solver | I = 7.0e-8 at 10 cm at 70 kW. Not measured beyond 10 cm. |
+| 3+1D pulse, 70 to 140 kW | 10 µm. Before production, compare one full-length run with B1-FG at 2.5 µm. The run script refuses a peak power above 100 kW. | 0.35 of the baseline solver | At 140 kW and 10 cm: I = 1.9e-8 at 10 µm. Not measured beyond 10 cm. |
 | 2+1D beam, 10 to 75 kW, single beams | 10 µm (`step_method: B1-FG`, `step_um: 10`) | same as the 2+1D solver at 5 µm | I <= 2.1e-4 up to 3 m. No tested Strang step passes. |
 | 2+1D beam, 90 to 300 kW, single beams | 2.5 µm (5 µm is enough at 150 kW). Beyond about 1 m, do not use single beams as results. | 4 times the 2+1D solver at 5 µm | Small differences grow 220 to 490 times from 2 m to 3 m. |
 | 2+1D beam, 10 to 300 kW, mode-group statistics over many beams | 5 µm. The Strang step at 2.5 µm is equally good. | 2 times the 2+1D solver at 5 µm | Error of the mean power of the highest guided mode group: 1.2 % (B1-FG, 5 µm), 0.5 % (Strang step, 2.5 µm), about 7 % (Strang step, 5 µm). |
@@ -153,6 +153,6 @@ Run only the two run scripts for production. The files in `lib/` are helper modu
 `docs/REPRODUCE.md` gives the command for each figure and table. The quick checks:
 
 - `python reproduce/fig1_speed.py` redraws the figure above from a small data file.
-- `python reproduce/bitwise_2d.py` shows that the 2+1D solver gives the same bits as the earlier solver.
+- `python reproduce/bitwise_2d.py` shows that the 2+1D solver gives the same bits as the baseline solver.
 - `python reproduce/accuracy_3d.py` and `python reproduce/accuracy_2d.py` check the accuracy against a reference.
 - `python reproduce/time_step_3d.py` and `python reproduce/time_step_2d.py` measure the time per step on your GPU.
