@@ -1,6 +1,6 @@
 # GPU solvers for multimode fiber simulations
 
-> **Disclaimer:** Claude Code (Anthropic) wrote the code and the documents of this repository. Haoyu Wei reviewed them only lightly. Before you use a result, check it yourself.
+> **Disclaimer:** Claude Code (Anthropic) wrote the code and the documents of this repository. Although the code has gone through comprehensive testing and benchmarking using Claude Code, Haoyu Wei reviewed them only lightly, so please use with caution.
 
 This repository holds two graphics processing unit (GPU) solvers for light in a multimode graded-index (GRIN) fiber with random disorder. Both solve the nonlinear Schrodinger equation (NLSE) with the split-step Fourier method in double precision.
 
